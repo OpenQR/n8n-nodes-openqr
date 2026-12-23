@@ -3,15 +3,54 @@
 	"nodes": [
 		{
 			"parameters": {
-				"content": "## One QR code per sheet row\n\nReads a Google Sheet, creates a dynamic URL QR code in [OpenQR.io](https://openqr.io) for each row, saves the SVG to Google Drive and writes the code's ID and image link back to the row.\n\n### Setup\n1. Make a sheet with the columns **name**, **url**, **qr_code_id** and **image_url**. Names need 5 to 255 characters.\n2. Pick the sheet in **Read Rows** and **Write Back ID**.\n3. Pick a Drive folder in **Save to Drive**.\n4. Add your OpenQR.io API key: dashboard.openqr.io, user menu, API Keys.\n\n### Limits\nOpenQR.io allows 60 creates a minute. The loop sends 10 rows, then waits 10 seconds. Every code counts towards your plan, so check **qr_codes_remaining** with Account > Get Plan Usage before a big sheet.\n\nKeep **qr_code_id**: Update needs it to change where a code points later.",
-				"height": 560,
-				"width": 420
+				"content": "### How it works\nFor anyone who needs many QR codes at once, such as table tents, product labels or event badges. Start it by hand and it reads a Google Sheet, creates a dynamic URL QR code in [OpenQR.io](https://openqr.io) for each row, writes the code's ID and image link back to the row, and saves the SVG to Google Drive.\n\nRows that already have a **qr_code_id** are skipped, so you can add rows and run it again without making duplicates. A row that fails gets the reason in **status** and the other rows carry on.\n\n### Setup\n1. Install the community node [@openqr-io/n8n-nodes-openqr](https://www.npmjs.com/package/@openqr-io/n8n-nodes-openqr) ([how to install](https://docs.n8n.io/integrations/community-nodes/installation/gui-install/)). Tested with version 0.1.0 on n8n 2.27.4. Until n8n verifies the node, it needs a self-hosted instance.\n2. Make a sheet with the columns **name**, **url**, **qr_code_id**, **image_url** and **status**. Fill in name (5 to 255 characters) and url.\n3. Put your sheet link, tab name and Drive folder link in **Settings**.\n4. Connect Google Sheets, Google Drive and OpenQR.io. The OpenQR.io API key is at dashboard.openqr.io, user menu, API Keys.\n\nEvery code counts towards your OpenQR.io plan, so try two or three rows first.\n\n### Customization\nSet colors and a logo under **Design** in **Create QR Code**. Keep **qr_code_id**: you need it to change where a printed code points later.",
+				"height": 860,
+				"width": 520
 			},
 			"id": "87b6c00d-a637-4f2d-9229-72d99bba8297",
 			"name": "About",
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
-			"position": [-460, -260]
+			"position": [-660, -420]
+		},
+		{
+			"parameters": {
+				"content": "## Read the rows that need a code\nRows with a **qr_code_id** are left alone, so a second run makes no duplicates.",
+				"height": 380,
+				"width": 900,
+				"color": 7
+			},
+			"id": "e2c1a7a0-0b1d-4b1e-9d53-1f0d5c1a0001",
+			"name": "Section: read",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-80, -200]
+		},
+		{
+			"parameters": {
+				"content": "## Create in batches of 10\nThe pause keeps a big sheet under the OpenQR.io limit of 60 creates a minute.",
+				"height": 900,
+				"width": 500,
+				"color": 7
+			},
+			"id": "e2c1a7a0-0b1d-4b1e-9d53-1f0d5c1a0002",
+			"name": "Section: create",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [860, -420]
+		},
+		{
+			"parameters": {
+				"content": "## Save the results\nThe ID is saved first, so a Drive problem never leads to duplicates. Fix failed rows and run it again.",
+				"height": 900,
+				"width": 420,
+				"color": 7
+			},
+			"id": "e2c1a7a0-0b1d-4b1e-9d53-1f0d5c1a0003",
+			"name": "Section: save",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [1400, -420]
 		},
 		{
 			"parameters": {},
@@ -23,17 +62,49 @@
 		},
 		{
 			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "1d2f0c6e-5d43-4a43-8f0b-0f6a4f1f2a01",
+							"name": "sheet_url",
+							"value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+							"type": "string"
+						},
+						{
+							"id": "1d2f0c6e-5d43-4a43-8f0b-0f6a4f1f2a02",
+							"name": "sheet_tab",
+							"value": "Sheet1",
+							"type": "string"
+						},
+						{
+							"id": "1d2f0c6e-5d43-4a43-8f0b-0f6a4f1f2a03",
+							"name": "drive_folder_url",
+							"value": "https://drive.google.com/drive/folders/YOUR_FOLDER_ID",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "c0a5a1d4-7f0e-4c39-8f43-2b8f3b0c9e21",
+			"name": "Settings",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [220, 0]
+		},
+		{
+			"parameters": {
 				"resource": "sheet",
 				"operation": "read",
 				"documentId": {
 					"__rl": true,
-					"mode": "list",
-					"value": ""
+					"mode": "url",
+					"value": "={{ $('Settings').first().json.sheet_url }}"
 				},
 				"sheetName": {
 					"__rl": true,
-					"mode": "list",
-					"value": ""
+					"mode": "name",
+					"value": "={{ $('Settings').first().json.sheet_tab }}"
 				},
 				"options": {}
 			},
@@ -41,7 +112,39 @@
 			"name": "Read Rows",
 			"type": "n8n-nodes-base.googleSheets",
 			"typeVersion": 4.7,
-			"position": [220, 0]
+			"position": [440, 0]
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "loose",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "0fa08628-614a-4766-a761-94af06d1d785",
+							"leftValue": "={{ $json.qr_code_id }}",
+							"rightValue": "",
+							"operator": {
+								"type": "string",
+								"operation": "empty",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"looseTypeValidation": true,
+				"options": {}
+			},
+			"id": "678e02ac-6ad1-4269-a236-869fce763016",
+			"name": "Only Rows Without a Code",
+			"type": "n8n-nodes-base.filter",
+			"typeVersion": 2.2,
+			"position": [660, 0]
 		},
 		{
 			"parameters": {
@@ -52,7 +155,7 @@
 			"name": "Loop Over Rows",
 			"type": "n8n-nodes-base.splitInBatches",
 			"typeVersion": 3,
-			"position": [440, 0]
+			"position": [920, 0]
 		},
 		{
 			"parameters": {
@@ -70,32 +173,8 @@
 			"name": "Create QR Code",
 			"type": "@openqr-io/n8n-nodes-openqr.openQrIo",
 			"typeVersion": 1,
-			"position": [680, 80]
-		},
-		{
-			"parameters": {
-				"resource": "file",
-				"operation": "upload",
-				"inputDataFieldName": "data",
-				"name": "={{ $binary.data.fileName }}",
-				"driveId": {
-					"__rl": true,
-					"mode": "list",
-					"value": "My Drive"
-				},
-				"folderId": {
-					"__rl": true,
-					"mode": "list",
-					"value": "root",
-					"cachedResultName": "/ (Root folder)"
-				},
-				"options": {}
-			},
-			"id": "d41b136c-9f95-4769-a1e2-049ed0bfd56b",
-			"name": "Save to Drive",
-			"type": "n8n-nodes-base.googleDrive",
-			"typeVersion": 3,
-			"position": [900, 80]
+			"position": [1180, -60],
+			"onError": "continueErrorOutput"
 		},
 		{
 			"parameters": {
@@ -103,20 +182,21 @@
 				"operation": "update",
 				"documentId": {
 					"__rl": true,
-					"mode": "list",
-					"value": ""
+					"mode": "url",
+					"value": "={{ $('Settings').first().json.sheet_url }}"
 				},
 				"sheetName": {
 					"__rl": true,
-					"mode": "list",
-					"value": ""
+					"mode": "name",
+					"value": "={{ $('Settings').first().json.sheet_tab }}"
 				},
 				"columns": {
 					"mappingMode": "defineBelow",
 					"value": {
 						"row_number": "={{ $('Loop Over Rows').item.json.row_number }}",
-						"qr_code_id": "={{ $('Create QR Code').item.json.id }}",
-						"image_url": "={{ $('Create QR Code').item.json.image }}"
+						"qr_code_id": "={{ $json.id }}",
+						"image_url": "={{ $json.image }}",
+						"status": "created"
 					},
 					"matchingColumns": ["row_number"],
 					"schema": [
@@ -147,16 +227,104 @@
 							"display": true,
 							"type": "string",
 							"canBeUsedToMatch": true
+						},
+						{
+							"id": "status",
+							"displayName": "status",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"type": "string",
+							"canBeUsedToMatch": true
 						}
 					]
 				},
-				"options": {}
+				"options": {
+					"cellFormat": "RAW"
+				}
 			},
 			"id": "a079c8de-c87a-46d8-a560-7bb3721b262c",
 			"name": "Write Back ID",
 			"type": "n8n-nodes-base.googleSheets",
 			"typeVersion": 4.7,
-			"position": [1120, 80]
+			"position": [1500, -200]
+		},
+		{
+			"parameters": {
+				"resource": "file",
+				"operation": "upload",
+				"inputDataFieldName": "data",
+				"name": "={{ $binary.data.fileName }}",
+				"driveId": {
+					"__rl": true,
+					"mode": "list",
+					"value": "My Drive"
+				},
+				"folderId": {
+					"__rl": true,
+					"mode": "url",
+					"value": "={{ $('Settings').first().json.drive_folder_url }}"
+				},
+				"options": {}
+			},
+			"id": "d41b136c-9f95-4769-a1e2-049ed0bfd56b",
+			"name": "Save to Drive",
+			"type": "n8n-nodes-base.googleDrive",
+			"typeVersion": 3,
+			"position": [1500, 0]
+		},
+		{
+			"parameters": {
+				"resource": "sheet",
+				"operation": "update",
+				"documentId": {
+					"__rl": true,
+					"mode": "url",
+					"value": "={{ $('Settings').first().json.sheet_url }}"
+				},
+				"sheetName": {
+					"__rl": true,
+					"mode": "name",
+					"value": "={{ $('Settings').first().json.sheet_tab }}"
+				},
+				"columns": {
+					"mappingMode": "defineBelow",
+					"value": {
+						"row_number": "={{ $('Loop Over Rows').item.json.row_number }}",
+						"status": "=failed: {{ $json.error }}"
+					},
+					"matchingColumns": ["row_number"],
+					"schema": [
+						{
+							"id": "row_number",
+							"displayName": "row_number",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"type": "string",
+							"canBeUsedToMatch": true,
+							"readOnly": true
+						},
+						{
+							"id": "status",
+							"displayName": "status",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"type": "string",
+							"canBeUsedToMatch": true
+						}
+					]
+				},
+				"options": {
+					"cellFormat": "RAW"
+				}
+			},
+			"id": "5b0f6d0e-3a0b-4a57-9b52-6d1d6b7f7c11",
+			"name": "Mark Failed Row",
+			"type": "n8n-nodes-base.googleSheets",
+			"typeVersion": 4.7,
+			"position": [1500, 220]
 		},
 		{
 			"parameters": {
@@ -166,12 +334,22 @@
 			"name": "Wait 10 Seconds",
 			"type": "n8n-nodes-base.wait",
 			"typeVersion": 1.1,
-			"position": [1340, 80],
-			"webhookId": "d70e0116-ba4c-4fae-8cf5-1e2b0834bb61"
+			"position": [1180, 260]
 		}
 	],
 	"connections": {
 		"Start": {
+			"main": [
+				[
+					{
+						"node": "Settings",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Settings": {
 			"main": [
 				[
 					{
@@ -183,6 +361,17 @@
 			]
 		},
 		"Read Rows": {
+			"main": [
+				[
+					{
+						"node": "Only Rows Without a Code",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Only Rows Without a Code": {
 			"main": [
 				[
 					{
@@ -201,6 +390,11 @@
 						"node": "Create QR Code",
 						"type": "main",
 						"index": 0
+					},
+					{
+						"node": "Wait 10 Seconds",
+						"type": "main",
+						"index": 0
 					}
 				]
 			]
@@ -209,29 +403,19 @@
 			"main": [
 				[
 					{
+						"node": "Write Back ID",
+						"type": "main",
+						"index": 0
+					},
+					{
 						"node": "Save to Drive",
 						"type": "main",
 						"index": 0
 					}
-				]
-			]
-		},
-		"Save to Drive": {
-			"main": [
+				],
 				[
 					{
-						"node": "Write Back ID",
-						"type": "main",
-						"index": 0
-					}
-				]
-			]
-		},
-		"Write Back ID": {
-			"main": [
-				[
-					{
-						"node": "Wait 10 Seconds",
+						"node": "Mark Failed Row",
 						"type": "main",
 						"index": 0
 					}
