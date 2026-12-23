@@ -103,12 +103,12 @@ The QR code's JSON includes its `image` link, so an agent that can't handle file
 
 Import any of these from the [`templates`](templates) folder: in n8n, use **Import from File** on a new workflow.
 
-| Workflow                                                                    | What it does                                                                                                                                                                                     |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Sheet to QR codes](templates/sheet-to-qr-codes.json)                       | Creates a dynamic URL code for every row in a Google Sheet, saves each SVG to Google Drive, and writes the code's ID and image link back to the row. Batches requests to stay within the limits. |
-| [Scheduled destination change](templates/scheduled-destination-change.json) | Points one printed code at the lunch menu at 11:00 and the dinner menu at 17:00.                                                                                                                 |
-| [New client folder](templates/new-client-folder.json)                       | Creates a folder for each new client from a form. Swap the form for your CRM's trigger.                                                                                                          |
-| [Plan limit alert](templates/plan-limit-alert.json)                         | Checks the plan every morning and emails you when 10% or fewer of its codes are left.                                                                                                            |
+| Workflow                                                                    | What it does                                                                                                                                                                                                              |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Sheet to QR codes](templates/sheet-to-qr-codes.json)                       | Creates a dynamic URL code for every row in a Google Sheet, writes the code's ID and image link back to the row, and saves each SVG to Google Drive. Marks rows that fail and batches requests to stay within the limits. |
+| [Scheduled destination change](templates/scheduled-destination-change.json) | Points one printed code at the lunch menu at 11:00 and the dinner menu at 17:00.                                                                                                                                          |
+| [New client folder](templates/new-client-folder.json)                       | Creates a folder for each new client from a form. Swap the form for your CRM's trigger.                                                                                                                                   |
+| [Plan limit alert](templates/plan-limit-alert.json)                         | Checks the plan every morning and emails you when 10% or fewer of its codes are left.                                                                                                                                     |
 
 Each template has a note with setup steps.
 
